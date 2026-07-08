@@ -1,0 +1,1335 @@
+/* KPSS Coğrafya Harita Oyunu - Premium Design System (style.css) */
+
+/* Global Reset & Fonts */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Outfit', sans-serif;
+  user-select: none;
+}
+
+/* Theme Design Tokens (CSS Variables) */
+:root {
+  /* Dark Mode (Default) */
+  --bg-primary: #0b0f19;
+  --bg-secondary: #131b2e;
+  --bg-tertiary: rgba(19, 27, 46, 0.7);
+  --glass-bg: rgba(11, 15, 25, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-focus: rgba(0, 242, 254, 0.4);
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --accent-blue: #3b82f6;
+  --accent-cyan: #00f2fe;
+  --accent-purple: #7f00ff;
+  --accent-green: #10b981;
+  --accent-red: #ef4444;
+  --accent-yellow: #f59e0b;
+  
+  --shadow-glow: rgba(0, 242, 254, 0.15);
+  --shadow-card: rgba(0, 0, 0, 0.5);
+
+  /* SVG Map Colors (Dark) */
+  --map-bg: #090d16;
+  --province-default: #1e293b;
+  --province-stroke: #0b0f19;
+  --province-hover: #334155;
+
+  /* Coğrafi Bölge HSL Renk Kodları */
+  --region-marmara: #2b7aeb;
+  --region-ege: #00d2ff;
+  --region-akdeniz: #ff0844;
+  --region-icanadolu: #f9d423;
+  --region-karadeniz: #10b981;
+  --region-doguanadolu: #a855f7;
+  --region-guneydoguanadolu: #f97316;
+}
+
+[data-theme="light"] {
+  /* Light Mode Override */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: rgba(255, 255, 255, 0.85);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-border-focus: rgba(37, 99, 235, 0.4);
+  
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  
+  --accent-blue: #2563eb;
+  --accent-cyan: #0891b2;
+  --accent-purple: #6d28d9;
+  --accent-green: #059669;
+  --accent-red: #dc2626;
+  --accent-yellow: #d97706;
+  
+  --shadow-glow: rgba(37, 99, 235, 0.08);
+  --shadow-card: rgba(148, 163, 184, 0.12);
+
+  /* SVG Map Colors (Light) */
+  --map-bg: #f1f5f9;
+  --province-default: #e2e8f0;
+  --province-stroke: #ffffff;
+  --province-hover: #cbd5e1;
+}
+
+/* Base Body Styles */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* App Container Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* Header Styles */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 30px var(--shadow-card);
+  backdrop-filter: blur(8px);
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #ffffff;
+  box-shadow: 0 0 15px var(--shadow-glow);
+  animation: float 3s ease-in-out infinite;
+}
+
+.logo-section h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(to right, var(--text-primary), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Control Buttons & Inputs */
+.control-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px var(--shadow-glow);
+}
+
+.mode-btn {
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.1), rgba(59, 130, 246, 0.1));
+  border-color: var(--accent-cyan);
+}
+
+.mode-btn.game-mode-active {
+  background: linear-gradient(135deg, rgba(127, 0, 255, 0.2), rgba(0, 242, 254, 0.2));
+  border-color: var(--accent-purple);
+}
+
+.utility-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.utility-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.utility-btn:hover {
+  border-color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+.utility-btn.muted {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+/* Search Box Container */
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0 0.75rem;
+  width: 250px;
+  transition: all 0.2s ease;
+}
+
+.search-container:focus-within {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--shadow-glow);
+  width: 280px;
+}
+
+.search-icon {
+  color: var(--text-muted);
+}
+
+.search-container input {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 0.6rem 0.5rem;
+  outline: none;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+/* Dropdowns (Suggestions) */
+.suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  overflow: hidden;
+  max-height: 200px;
+}
+
+.suggestion-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.2s ease;
+}
+
+.suggestion-item:hover {
+  background: rgba(0, 242, 254, 0.1);
+  color: var(--accent-cyan);
+}
+
+/* Main Workspace Grid layout */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr 450px;
+  gap: 1rem;
+  flex: 1;
+  min-height: 0; /* Bounded grid sizing inside flex */
+}
+
+/* Map Card Layout */
+.map-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.map-viewport {
+  flex: 1;
+  background-color: var(--map-bg);
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.map-viewport:active {
+  cursor: grabbing;
+}
+
+/* Turkey SVG Map Styles */
+.map-svg-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.turkey-map {
+  width: 95%;
+  height: 95%;
+  overflow: visible;
+}
+
+/* SVG Path Styling */
+.province-path {
+  fill: var(--province-default);
+  stroke: var(--province-stroke);
+  stroke-width: 0.6px;
+  transition: fill 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), stroke 0.2s ease;
+}
+
+/* Hover & Focus state */
+.province-path.hovered-city {
+  fill: var(--province-hover);
+  cursor: pointer;
+}
+
+/* Region highlight (in learning mode) */
+.province-path.hovered-region {
+  fill: var(--accent-blue);
+  fill-opacity: 0.15;
+}
+
+/* Active clicked focus city */
+.province-path.active-focus {
+  fill: rgba(0, 242, 254, 0.2);
+  stroke: var(--accent-cyan);
+  stroke-width: 1.2px;
+  filter: drop-shadow(0 0 10px var(--accent-cyan));
+}
+
+/* Regional color presets (Atlas Mode) */
+.province-path.region-marmara { fill: rgba(43, 122, 235, 0.4); stroke: rgba(43, 122, 235, 0.6); }
+.province-path.region-ege { fill: rgba(0, 210, 255, 0.4); stroke: rgba(0, 210, 255, 0.6); }
+.province-path.region-akdeniz { fill: rgba(255, 8, 68, 0.4); stroke: rgba(255, 8, 68, 0.6); }
+.province-path.region-icanadolu { fill: rgba(249, 212, 35, 0.4); stroke: rgba(249, 212, 35, 0.6); }
+.province-path.region-karadeniz { fill: rgba(16, 185, 129, 0.4); stroke: rgba(16, 185, 129, 0.6); }
+.province-path.region-doguanadolu { fill: rgba(168, 85, 247, 0.4); stroke: rgba(168, 85, 247, 0.6); }
+.province-path.region-guneydoguanadolu { fill: rgba(249, 115, 22, 0.4); stroke: rgba(249, 115, 22, 0.6); }
+
+/* Hovered regional colors */
+.province-path.region-marmara.hovered-city { fill: rgba(43, 122, 235, 0.7); }
+.province-path.region-ege.hovered-city { fill: rgba(0, 210, 255, 0.7); }
+.province-path.region-akdeniz.hovered-city { fill: rgba(255, 8, 68, 0.7); }
+.province-path.region-icanadolu.hovered-city { fill: rgba(249, 212, 35, 0.7); }
+.province-path.region-karadeniz.hovered-city { fill: rgba(16, 185, 129, 0.7); }
+.province-path.region-doguanadolu.hovered-city { fill: rgba(168, 85, 247, 0.7); }
+.province-path.region-guneydoguanadolu.hovered-city { fill: rgba(249, 115, 22, 0.7); }
+
+/* Game Mode Guess Classes */
+.province-path.correct-guess {
+  fill: var(--accent-green) !important;
+  fill-opacity: 0.65;
+  stroke: var(--accent-green);
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.5));
+  animation: pulse-green 1.5s infinite alternate;
+}
+
+.province-path.incorrect-guess {
+  fill: var(--accent-red) !important;
+  fill-opacity: 0.65;
+  stroke: var(--accent-red);
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5));
+}
+
+/* Map HUD overlay controls */
+.map-hud-controls {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 10;
+}
+
+.hud-btn {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hud-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.map-footer-hint {
+  padding: 0.75rem 1rem;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.hint-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Control Panel Card (Right Column) */
+.control-panel-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px var(--shadow-card);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-state {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+/* Scrollbar Customization */
+.scroll-list::-webkit-scrollbar,
+.panel-state::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-list::-webkit-scrollbar-track,
+.panel-state::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-list::-webkit-scrollbar-thumb,
+.panel-state::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 4px;
+}
+
+.scroll-list::-webkit-scrollbar-thumb:hover,
+.panel-state::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Panel 1: Intro State Styling */
+#atlas-intro {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.5rem;
+}
+
+.intro-visual {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(0, 242, 254, 0.1);
+  border: 2px solid var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px var(--shadow-glow);
+}
+
+.floating-icon {
+  font-size: 2.5rem;
+  color: var(--accent-cyan);
+}
+
+#atlas-intro h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+#atlas-intro p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Panel 2: Atlas Details View Styling */
+.details-header {
+  margin-bottom: 1rem;
+}
+
+.details-header h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.region-subtitle-text {
+  font-size: 0.85rem;
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.city-summary-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.city-summary-box p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.kpss-hot-box {
+  background: rgba(245, 158, 11, 0.05);
+  border-left: 3px solid var(--accent-yellow);
+  padding: 0.75rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.hot-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-yellow);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.hot-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.hot-desc strong {
+  color: var(--accent-yellow);
+}
+
+/* Tab Navigation Buttons */
+.tabs-navigation {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--glass-border);
+  padding-bottom: 0.5rem;
+}
+
+.tabs-navigation::-webkit-scrollbar {
+  height: 3px;
+}
+
+.tab-btn {
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+.tab-btn.kpss-tab {
+  color: var(--accent-yellow);
+}
+
+.tab-btn.kpss-tab.active {
+  background: var(--accent-yellow);
+  color: #ffffff;
+}
+
+/* Tab Content View Panes */
+.tabs-content-container {
+  flex: 1;
+  min-height: 0;
+}
+
+.tab-pane {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  animation: fadeIn 0.3s ease;
+}
+
+.tab-pane.active {
+  display: flex;
+}
+
+.pane-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pane-group h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pane-group p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Climate Stats Box */
+.climate-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.c-stat-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.c-stat-box .label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.c-stat-box .value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+/* Rainfall Bar Chart */
+.chart-container {
+  margin-top: 1.25rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.chart-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 80px;
+  border-bottom: 1.5px solid var(--glass-border);
+  padding: 0 0.5rem;
+}
+
+.chart-bar {
+  width: 14px;
+  background: linear-gradient(to top, var(--accent-blue), var(--accent-cyan));
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.chart-bar:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.chart-bar-tooltip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-primary);
+  border: 1px solid var(--accent-cyan);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.chart-bar:hover .chart-bar-tooltip {
+  opacity: 1;
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.5rem 0;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+/* Info Item Cards (Soil, Minerals, etc.) */
+.scroll-list {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+.info-item-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 0 10px 10px 0;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card-header-badge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.badge-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.badge-subtitle {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent-blue);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.card-desc {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Badges lists */
+.landform-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.landform-section h5 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.badge-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.badge-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.badge-item {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+}
+
+.badge-item.mountain { color: var(--accent-yellow); border-left: 2px solid var(--accent-yellow); }
+.badge-item.plain { color: var(--accent-green); border-left: 2px solid var(--accent-green); }
+.badge-item.plateau { color: var(--accent-purple); border-left: 2px solid var(--accent-purple); }
+.badge-item.river { color: var(--accent-cyan); border-left: 2px solid var(--accent-cyan); }
+
+/* Hot Notes Box */
+.hot-note-box {
+  background: rgba(239, 68, 68, 0.03);
+  border: 1px dashed rgba(239, 68, 68, 0.2);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.hot-note-icon {
+  font-size: 0.95rem;
+  color: var(--accent-red);
+  margin-top: 0.15rem;
+  animation: pulse-glow 1.5s infinite alternate;
+}
+
+.hot-note-text {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hot-note-text strong {
+  color: var(--text-primary);
+}
+
+/* Panel 3: Game HUD Area */
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.hud-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hud-item .label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.hud-item .val {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+#stat-score { color: var(--accent-yellow); }
+#stat-streak { color: var(--accent-cyan); }
+
+/* Game Progress Bar */
+.progress-bar-container {
+  height: 6px;
+  background: var(--bg-primary);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--accent-cyan), var(--accent-blue));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* Question Area */
+.game-question-area {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.question-prompt {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.pulsing-icon {
+  font-size: 1.25rem;
+  color: var(--accent-cyan);
+  display: block;
+  margin-bottom: 0.5rem;
+  animation: pulse-glow 1.2s infinite alternate;
+}
+
+.highlight-q {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 1.2rem;
+  display: block;
+  margin-top: 0.5rem;
+  letter-spacing: 0.5px;
+}
+
+/* Guess Inputs */
+.guess-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 10px rgba(127, 0, 255, 0.15);
+}
+
+.input-icon {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.input-wrapper input {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 0.75rem 0.5rem;
+  outline: none;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.input-wrapper input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.game-btn {
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.game-btn.submit {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(127, 0, 255, 0.25);
+}
+
+.game-btn.submit:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.game-btn.pass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+}
+
+.game-btn.pass:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+/* Guess Feedback styling */
+.feedback-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: slideIn 0.3s ease;
+}
+
+.feedback-box h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.feedback-box.correct { border-left: 4px solid var(--accent-green); }
+.feedback-box.correct h4 { color: var(--accent-green); }
+
+.feedback-box.incorrect { border-left: 4px solid var(--accent-red); }
+.feedback-box.incorrect h4 { color: var(--accent-red); }
+
+.feedback-box p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.feedback-extra {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.feedback-card-info h5 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.feedback-card-info p {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.feedback-card-info .note {
+  font-size: 0.75rem;
+  color: var(--accent-yellow);
+  background: rgba(245, 158, 11, 0.05);
+  padding: 0.5rem;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.feedback-hint-next {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.feedback-hint-next .hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Panel 4: Completion Game State Styling */
+.completion-medal {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1.5rem auto;
+}
+
+.completion-medal i {
+  font-size: 3rem;
+  color: var(--accent-yellow);
+}
+
+.golden-glow {
+  filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.7));
+  animation: float 2.5s ease-in-out infinite;
+}
+
+#game-finished h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+#game-finished p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.r-stat {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.r-stat .num {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.r-stat .desc {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.restart-btn {
+  padding: 0.9rem 2rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.restart-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.35);
+}
+
+.new-record-badge {
+  background: linear-gradient(135deg, var(--accent-red), var(--accent-yellow));
+  color: #ffffff;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes pulse-glow {
+  0% { transform: scale(1); filter: drop-shadow(0 0 2px var(--accent-cyan)); }
+  100% { transform: scale(1.05); filter: drop-shadow(0 0 10px var(--accent-cyan)); }
+}
+
+@keyframes pulse-green {
+  0% { fill-opacity: 0.5; filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.4)); }
+  100% { fill-opacity: 0.8; filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.9)); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shaking animation on error */
+.shake-effect {
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* Confetti Falling Keyframes */
+.confetti {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  0% {
+    top: -20px;
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    top: 100vh;
+    transform: translateX(150px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Text Center Helper */
+.text-center {
+  text-align: center;
+}
+
+.text-success { color: var(--accent-green); }
+.text-danger { color: var(--accent-red); }
+.text-warning { color: var(--accent-yellow); }
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 400px 1fr;
+    height: auto;
+  }
+  body {
+    overflow-y: auto;
+    height: auto;
+  }
+  .app-container {
+    height: auto;
+    padding: 0.5rem;
+  }
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .header-controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .search-container {
+    width: 100%;
+  }
+  .search-container:focus-within {
+    width: 100%;
+  }
+}
+
+/* Dynamic City Label overlay on solved cities */
+.city-label-text {
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 1.5px;
+  paint-order: stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  animation: fadeIn 0.4s ease forwards;
+}

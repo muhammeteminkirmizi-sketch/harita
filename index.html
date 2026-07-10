@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KPSS Coğrafya Atlası & 81 İl Bulma Oyunu</title>
-  <meta name="description" content="KPSS coğrafya sınavı için özel tasarlanmış etkileşimli harita atlası ve 81 il bulma oyunu. Şehirlere tıklayın, neresi olduğunu tahmin edin, coğrafi özelliklerini öğrenin.">
+  <title>KPSS Coğrafya Harita Oyunu - Düello & Lobi</title>
+  <meta name="description" content="KPSS coğrafya sınavı için özel tasarlanmış etkileşimli harita üzerinde 81 il bulma oyunu. Bireysel, Yapay Zeka veya Çevrimiçi Düello modlarında yarışın.">
   
   <!-- Modern Fonts (Outfit) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,284 +14,250 @@
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
+  <!-- PeerJS Client Library (Free WebRTC Broker) -->
+  <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+  
   <!-- Style Sheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="logo-section">
-        <div class="logo-icon">
-          <i class="fas fa-atlas"></i>
-        </div>
-        <div>
-          <h1>KPSS Coğrafya Atlası</h1>
-          <p class="subtitle">Etkileşimli 81 İl Rehberi & Harita Oyunu</p>
+  <!-- Fullscreen Map Viewport -->
+  <div class="map-viewport">
+    <!-- Interactive SVG Container -->
+    <div id="map-svg-container" class="map-svg-container"></div>
+    
+    <!-- Floating Reset Zoom Button -->
+    <div class="map-hud-controls">
+      <button id="reset-zoom-btn" class="hud-btn reset-btn" title="Harita Zoomunu Sıfırla">
+        <i class="fas fa-expand-arrows-alt"></i> Haritayı Ortala
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Utilities (Bottom Left) -->
+  <div class="floating-utilities">
+    <button id="menu-home-btn" class="utility-btn" title="Ana Menüye Dön">
+      <i class="fas fa-home"></i>
+    </button>
+    <button id="mute-toggle-btn" class="utility-btn" title="Sesi Aç/Kapat">
+      <i class="fas fa-volume-up"></i>
+    </button>
+    <button id="theme-toggle-btn" class="utility-btn" title="Koyu/Açık Tema">
+      <i class="fas fa-sun"></i>
+    </button>
+  </div>
+
+  <!-- Floating Start Instructions Hint (Appears in Solo Mode at bottom center) -->
+  <div class="start-hint-banner" id="start-hint-banner" style="display: none;">
+    <p><i class="fas fa-mouse-pointer pulsing-icon"></i> Başlamak için haritadan gri renkteki <strong>herhangi bir şehre tıklayın!</strong></p>
+  </div>
+
+  <!-- Floating Restore Guess Modal Button (Appears when guess modal is minimized) -->
+  <button id="btn-restore-modal" class="floating-restore-btn" style="display: none;">
+    <i class="fas fa-keyboard"></i> Tahmin Ekranına Dön
+  </button>
+
+  <!-- Duel HUD Score Overlay (Top Center - for AI / Online PvP Modes) -->
+  <div class="duel-hud-panel" id="duel-hud-panel" style="display: none;">
+    <div class="duel-player score-box player-1">
+      <span class="name">Siz (Mavi)</span>
+      <span class="score" id="duel-score-p1">0</span>
+    </div>
+    
+    <!-- Round Timer Circle -->
+    <div class="duel-timer-circle">
+      <span id="duel-timer-text">10</span>
+      <svg class="timer-svg" viewBox="0 0 36 36">
+        <path class="timer-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+        <path class="timer-fill" id="timer-progress" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+      </svg>
+    </div>
+    
+    <div class="duel-player score-box player-2">
+      <span class="name" id="duel-p2-name">Rakip (Mor)</span>
+      <span class="score" id="duel-score-p2">0</span>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay (Startup Mode Selection) -->
+  <div class="modal-overlay" id="menu-overlay">
+    <div class="modal-card menu-card">
+      <div class="menu-header">
+        <div class="menu-logo"><i class="fas fa-globe-americas"></i></div>
+        <h2>KPSS Coğrafya Düellosu</h2>
+        <p>Türkiye 81 İl Harita Oyunu</p>
+      </div>
+
+      <!-- Duel Round Timer Settings Selector -->
+      <div class="menu-settings-row">
+        <span class="settings-label"><i class="fas fa-clock"></i> Düello Süresi:</span>
+        <div class="time-options-group">
+          <button class="time-opt-btn active" data-time="10">10 sn</button>
+          <button class="time-opt-btn" data-time="20">20 sn</button>
+          <button class="time-opt-btn" data-time="30">30 sn</button>
         </div>
       </div>
-      
-      <!-- Controls -->
-      <div class="header-controls">
-        <!-- Search (Atlas Mode) -->
-        <div class="search-container" id="header-search">
-          <i class="fas fa-search search-icon"></i>
-          <input type="text" id="search-input" placeholder="Şehir ara..." autocomplete="off">
-          <div class="suggestions-dropdown" id="search-suggestions" style="display: none;"></div>
-        </div>
 
-        <!-- Mode Toggle -->
-        <button id="mode-toggle-btn" class="control-btn mode-btn" title="Çalışma ve Oyun Modları Arasında Geçiş Yap">
-          <i class="fas fa-gamepad"></i> Şehir Bulma Oyunu
+      <div class="menu-options">
+        <button class="menu-btn solo" id="btn-mode-solo">
+          <i class="fas fa-user-graduate"></i>
+          <div>
+            <h3>Bireysel Çalışma Sınavı</h3>
+            <p>81 ili kendi temponuzda tıklayarak bulun</p>
+          </div>
+        </button>
+        <button class="menu-btn vs-ai" id="btn-mode-ai">
+          <i class="fas fa-robot"></i>
+          <div>
+            <h3>Yapay Zeka Düellosu</h3>
+            <p>Bota karşı yarışın. Seçilen süre boyunca ilk 10 olan kazanır</p>
+          </div>
+        </button>
+        <button class="menu-btn pvp" id="btn-mode-pvp">
+          <i class="fas fa-gamepad"></i>
+          <div>
+            <h3>Çevrimiçi Canlı Düello</h3>
+            <p>Oda kodu oluşturup arkadaşınızla canlı kapışın</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online PvP Room Connection Lobby Overlay -->
+  <div class="modal-overlay" id="pvp-lobby-overlay" style="display: none;">
+    <div class="modal-card pvp-lobby-card">
+      <div class="modal-header">
+        <h2>Çevrimiçi Düello Lobisi</h2>
+        <p>P2P Canlı WebRTC Odası</p>
+      </div>
+      <div class="lobby-sections">
+        <!-- Create Room Section -->
+        <div class="lobby-section border-bottom">
+          <h3>1. Oda Kurucusu (Host)</h3>
+          <p>Yeni oda kurup kodu arkadaşınıza gönderin.</p>
+          <button id="btn-lobby-create" class="lobby-action-btn">Oda Oluştur</button>
+          
+          <div id="lobby-room-code-display" class="room-code-box" style="display: none;">
+            <span>Giriş Kodu:</span>
+            <strong id="display-room-code">KPSS-XXXX</strong>
+            <button id="btn-copy-code" class="copy-btn"><i class="fas fa-copy"></i> Kopyala</button>
+          </div>
+        </div>
+        
+        <!-- Join Room Section -->
+        <div class="lobby-section">
+          <h3>2. Odaya Katıl (Client)</h3>
+          <p>Arkadaşınızın kurduğu odanın kodunu girin.</p>
+          <div class="lobby-input-wrapper">
+            <input type="text" id="input-lobby-code" placeholder="Oda Kodu (örn: 1234)" maxlength="9">
+            <button id="btn-lobby-join" class="lobby-action-btn join">Katıl</button>
+          </div>
+        </div>
+        
+        <!-- Connection Status Message -->
+        <div id="lobby-status-msg" class="lobby-status">Bağlantı kurulması bekleniyor...</div>
+      </div>
+      <button class="modal-btn pass" id="btn-lobby-back" style="margin-top: 1rem;">Geri Dön</button>
+    </div>
+  </div>
+
+  <!-- Guess Modal Overlay (Centered popup over the map) -->
+  <div class="modal-overlay" id="guess-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header" style="position: relative;">
+        <!-- Minimize / Look at Map Button (Top Right) -->
+        <button id="btn-minimize-modal" class="minimize-btn" title="Haritayı İncele">
+          <i class="fas fa-eye"></i> Haritayı Gör
         </button>
 
-        <!-- Utility Buttons -->
-        <div class="utility-group">
-          <button id="mute-toggle-btn" class="utility-btn" title="Sesi Aç/Kapat">
-            <i class="fas fa-volume-up"></i>
-          </button>
-          <button id="theme-toggle-btn" class="utility-btn" title="Temayı Değiştir (Açık/Koyu)">
-            <i class="fas fa-sun"></i>
-          </button>
+        <!-- Stats Row (Only visible in Solo Mode) -->
+        <div class="modal-stats-row" id="solo-stats-row">
+          <span>Skor: <strong id="modal-stat-score">0</strong></span>
+          <span>İlerleme: <strong id="modal-stat-progress">0/81</strong></span>
+          <span>Doğru: <strong id="modal-stat-correct">0</strong></span>
+          <span>Seri: <strong id="modal-stat-streak">0</strong></span>
+        </div>
+        
+        <!-- Duel Mode Active Label -->
+        <div id="duel-modal-header-label" class="duel-header-label" style="display: none;">
+          <i class="fas fa-bolt"></i> Hızlı Cevapla!
+        </div>
+
+        <h3 id="modal-city-region">Marmara Bölgesi</h3>
+        <h2>Burası Neresi?</h2>
+      </div>
+
+      <div class="modal-body">
+        <!-- Input Guess State -->
+        <div class="guess-input-section" id="guess-input-section">
+          <div class="input-wrapper">
+            <i class="fas fa-map-marker-alt input-icon"></i>
+            <input type="text" id="guess-input" placeholder="Şehir adını yazın..." autocomplete="off">
+            <div class="suggestions-dropdown" id="guess-suggestions" style="display: none;"></div>
+          </div>
+          <div class="modal-btn-group">
+            <button id="submit-guess-btn" class="modal-btn submit">Gönder</button>
+            <button id="pass-guess-btn" class="modal-btn pass">Pas Geç</button>
+          </div>
+        </div>
+
+        <!-- Feedback Result State -->
+        <div class="guess-feedback-section" id="guess-feedback-section" style="display: none;">
+          <div class="feedback-box" id="game-feedback-box">
+            <h4 id="feedback-title"><i class="fas fa-check-circle"></i> Doğru!</h4>
+            <p id="feedback-desc">Cevap açıklaması...</p>
+          </div>
+          
+          <!-- Detailed KPSS Card -->
+          <div class="feedback-extra-info" id="feedback-extra-info">
+            <h5 id="extra-city-name">Şehir İsmi</h5>
+            <p id="extra-city-desc">Açıklama...</p>
+            <div class="kpss-hot-badge">
+              <span class="badge-title"><i class="fas fa-fire"></i> KPSS Püf Noktası</span>
+              <p id="extra-city-note">Sınav ipucu...</p>
+            </div>
+          </div>
+
+          <!-- Close / Continue Button -->
+          <button id="continue-guess-btn" class="modal-btn continue">Devam Et <i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
-    </header>
+    </div>
+  </div>
 
-    <!-- Main Workspace -->
-    <main class="workspace-grid">
-      <!-- Left Column: Turkey Interactive Map -->
-      <section class="map-card" id="map-section">
-        <div class="map-viewport">
-          <!-- SVG Container -->
-          <div id="map-svg-container" class="map-svg-container"></div>
-          
-          <!-- Zoom HUD overlay controls -->
-          <div class="map-hud-controls">
-            <button id="reset-zoom-btn" class="hud-btn reset-btn" title="Harita Zoomunu Sıfırla">
-              <i class="fas fa-expand-arrows-alt"></i> Sıfırla
-            </button>
-          </div>
+  <!-- Victory / Game Completed Modal Overlay -->
+  <div class="modal-overlay" id="victory-modal" style="display: none;">
+    <div class="modal-card victory-card text-center">
+      <div class="completion-medal">
+        <i class="fas fa-trophy golden-glow"></i>
+      </div>
+      <h2 id="victory-header-title">Harita Başarıyla Tamamlandı!</h2>
+      <p id="result-message">Tebrikler, tüm illeri çözdünüz!</p>
+
+      <div class="results-grid">
+        <div class="r-stat" id="stat-r-score">
+          <span class="num" id="result-score">0</span>
+          <span class="desc">Toplam Skor</span>
         </div>
-        
-        <div class="map-footer-hint">
-          <span class="hint-text"><i class="fas fa-info-circle"></i> Haritayı farenizle sürükleyebilir ve tekerlekle yakınlaşabilirsiniz.</span>
+        <div class="r-stat">
+          <span class="num text-success" id="result-correct">0</span>
+          <span class="desc">Sizin Doğrular</span>
         </div>
-      </section>
-
-      <!-- Right Column: Interactive Details and Game Card -->
-      <section class="control-panel-card">
-        
-        <!-- Panel 1: Atlas Intro State (Default) -->
-        <div class="panel-state" id="atlas-intro">
-          <div class="intro-visual">
-            <i class="fas fa-map-marked-alt floating-icon"></i>
-          </div>
-          <h2>Keşfetmeye Başlayın</h2>
-          <p>Bölgesel KPSS özelliklerini (iklim, toprak tipi, yer şekilleri, akarsular, madenler ve önemli sınav notlarını) incelemek için haritadan <strong>herhangi bir şehre tıklayın</strong> veya arama çubuğunu kullanın.</p>
+        <div class="r-stat">
+          <span class="num text-danger" id="result-incorrect">0</span>
+          <span class="desc">Sizin Yanlışlar</span>
         </div>
-
-        <!-- Panel 2: Atlas Details View -->
-        <div class="panel-state" id="atlas-details" style="display: none;">
-          <div class="details-header">
-            <h2 id="atlas-city-title">İstanbul</h2>
-            <p id="atlas-city-subtitle" class="region-subtitle-text">Marmara Bölgesi</p>
-          </div>
-
-          <div class="city-summary-box">
-            <p id="atlas-city-desc">Şehir açıklaması...</p>
-            <div class="kpss-hot-box">
-              <div class="hot-title"><i class="fas fa-fire"></i> KPSS Püf Noktası</div>
-              <p id="atlas-city-note" class="hot-desc">Sınav ipucu...</p>
-            </div>
-          </div>
-
-          <!-- Tab Navigation -->
-          <div class="tabs-navigation">
-            <button class="tab-btn active" data-tab="climate"><i class="fas fa-cloud-sun-rain"></i> İklim</button>
-            <button class="tab-btn" data-tab="soil"><i class="fas fa-seedling"></i> Toprak</button>
-            <button class="tab-btn" data-tab="landforms"><i class="fas fa-mountain"></i> Yerşekli</button>
-            <button class="tab-btn" data-tab="water"><i class="fas fa-water"></i> Su</button>
-            <button class="tab-btn" data-tab="minerals"><i class="fas fa-industry"></i> Maden</button>
-            <button class="tab-btn kpss-tab" data-tab="hotnotes"><i class="fas fa-fire-alt"></i> Notlar</button>
-          </div>
-
-          <!-- Tab Content Panes -->
-          <div class="tabs-content-container">
-            <!-- Climate Pane -->
-            <div class="tab-pane active" id="tab-climate">
-              <div class="pane-group">
-                <h4 id="climate-title">Geçiş İklimi</h4>
-                <p id="climate-desc">Açıklama...</p>
-              </div>
-              <div class="climate-stats">
-                <div class="c-stat-box">
-                  <span class="label">Bitki Örtüsü</span>
-                  <span class="value" id="climate-veg">Maki</span>
-                </div>
-                <div class="c-stat-box">
-                  <span class="label">Yağış Düzeni</span>
-                  <span class="value" id="climate-rain">Kışın Yağışlı</span>
-                </div>
-              </div>
-              <div class="chart-container">
-                <h5 class="chart-title"><i class="fas fa-chart-bar"></i> Aylık Yağış Dağılım Eğilimi</h5>
-                <div class="bar-chart" id="bar-chart"></div>
-                <div class="chart-labels">
-                  <span>Oca</span><span>Nis</span><span>Tem</span><span>Eki</span><span>Ara</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Soil Pane -->
-            <div class="tab-pane" id="tab-soil">
-              <div class="pane-group">
-                <h4>Toprak Çeşitleri</h4>
-                <div id="soil-list" class="scroll-list"></div>
-              </div>
-            </div>
-
-            <!-- Landforms Pane -->
-            <div class="tab-pane" id="tab-landforms">
-              <div class="pane-group scroll-list">
-                <div class="landform-section">
-                  <h5><i class="fas fa-mountain"></i> Önemli Dağlar</h5>
-                  <div class="badge-flex" id="mountains-list"></div>
-                </div>
-                <div class="landform-section">
-                  <h5><i class="fas fa-border-all"></i> Önemli Ovalar</h5>
-                  <div class="badge-flex" id="plains-list"></div>
-                </div>
-                <div class="landform-section">
-                  <h5><i class="fas fa-layer-group"></i> Önemli Platolar</h5>
-                  <div class="badge-flex" id="plateaus-list"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Water Pane -->
-            <div class="tab-pane" id="tab-water">
-              <div class="pane-group scroll-list">
-                <div class="landform-section">
-                  <h5><i class="fas fa-water"></i> Akarsular</h5>
-                  <div class="badge-flex" id="rivers-list"></div>
-                </div>
-                <div class="landform-section">
-                  <h5><i class="fas fa-tint"></i> Göller (Tipine Göre)</h5>
-                  <div id="lakes-list" class="badge-column"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Minerals Pane -->
-            <div class="tab-pane" id="tab-minerals">
-              <div class="pane-group">
-                <h4>Maden & Enerji Kaynakları</h4>
-                <div id="minerals-list" class="scroll-list"></div>
-              </div>
-            </div>
-
-            <!-- KPSS Hot Notes Pane -->
-            <div class="tab-pane" id="tab-hotnotes">
-              <div class="pane-group">
-                <h4>Bölgesel Sınav Püf Noktaları</h4>
-                <div id="hotnotes-list" class="scroll-list"></div>
-              </div>
-            </div>
-          </div>
+        <div class="r-stat" id="stat-r-streak">
+          <span class="num text-warning" id="result-streak">0</span>
+          <span class="desc">En Yüksek Seri</span>
         </div>
+      </div>
 
-        <!-- Panel 3: Game Play View -->
-        <div class="panel-state" id="game-play" style="display: none;">
-          <!-- Scoreboard HUD -->
-          <div class="game-hud">
-            <div class="hud-item">
-              <span class="label">Skor</span>
-              <span class="val" id="stat-score">0</span>
-            </div>
-            <div class="hud-item">
-              <span class="label">İlerleme</span>
-              <span class="val" id="stat-progress">0 / 81</span>
-            </div>
-            <div class="hud-item">
-              <span class="label">Doğru</span>
-              <span class="val" id="stat-correct">0</span>
-            </div>
-            <div class="hud-item">
-              <span class="label">Seri</span>
-              <span class="val" id="stat-streak">0</span>
-            </div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div class="progress-bar-container">
-            <div class="progress-bar-fill" id="game-progress-bar-fill" style="width: 0%;"></div>
-          </div>
-
-          <!-- Game Interaction Area -->
-          <div class="game-question-area">
-            <div class="question-prompt" id="game-question-box">
-              Haritadan bir şehre tıklayarak başlayın!
-            </div>
-
-            <!-- Guess Input Controls -->
-            <div class="guess-input-container" style="display: none;">
-              <div class="input-wrapper">
-                <i class="fas fa-pen-fancy input-icon"></i>
-                <input type="text" id="guess-input" placeholder="Şehir ismini yazın..." autocomplete="off">
-                <div class="suggestions-dropdown" id="guess-suggestions" style="display: none;"></div>
-              </div>
-              <div class="btn-group">
-                <button id="submit-guess-btn" class="game-btn submit">Gönder</button>
-                <button id="pass-guess-btn" class="game-btn pass">Pas Geç</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Guess Feedback Card (Dynamic results) -->
-          <div class="feedback-box" id="game-feedback-box" style="display: none;">
-            <h4 id="feedback-title">Geri Bildirim</h4>
-            <p id="feedback-desc">Cevap açıklaması...</p>
-            <div id="feedback-extra-info" class="feedback-extra" style="display: none;"></div>
-            <div class="feedback-hint-next">
-              <span class="hint"><i class="fas fa-arrow-circle-right"></i> Devam etmek için haritadan başka bir şehre tıklayın.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel 4: Game Completed View -->
-        <div class="panel-state text-center" id="game-finished" style="display: none;">
-          <div class="completion-medal">
-            <i class="fas fa-trophy golden-glow"></i>
-          </div>
-          <h2>Tebrikler! Oyunu Tamamladınız</h2>
-          <p id="result-message">Haritayı başarıyla çözdünüz!</p>
-
-          <div class="results-grid">
-            <div class="r-stat">
-              <span class="num" id="result-score">0</span>
-              <span class="desc">Toplam Skor</span>
-            </div>
-            <div class="r-stat">
-              <span class="num text-success" id="result-correct">0</span>
-              <span class="desc">Doğru</span>
-            </div>
-            <div class="r-stat">
-              <span class="num text-danger" id="result-incorrect">0</span>
-              <span class="desc">Yanlış / Pas</span>
-            </div>
-            <div class="r-stat">
-              <span class="num text-warning" id="result-streak">0</span>
-              <span class="desc">En Yüksek Seri</span>
-            </div>
-          </div>
-
-          <button id="restart-game-btn" class="restart-btn">
-            <i class="fas fa-redo"></i> Yeniden Başlat
-          </button>
-        </div>
-
-      </section>
-    </main>
+      <button id="restart-game-btn" class="modal-btn restart-btn">
+        <i class="fas fa-redo"></i> Yeniden Oyna
+      </button>
+    </div>
   </div>
 
   <!-- Scripts -->
